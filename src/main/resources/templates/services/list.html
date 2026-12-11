@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Услуги')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="section-head">
+        <h1>Услуги и тарифы</h1>
+        <a class="btn btn-primary" th:href="@{/admin/services/new}" sec:authorize="hasRole('ADMIN')">+ Добавить услугу</a>
+    </div>
+
+    <form class="filterbar" method="get" th:action="@{/services}">
+        <div class="searchbar">
+            <input type="search" name="q" th:value="${q}" placeholder="Поиск по названию, типу, описанию">
+            <button type="submit">Найти</button>
+        </div>
+        <input type="hidden" name="sort" th:value="${sort}">
+        <input type="hidden" name="dir" th:value="${dir}">
+        <a class="link-reset" th:href="@{/services}" th:if="${q != null and !q.isBlank()}">Сбросить</a>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th><a th:href="@{/services(q=${q},sort='name',dir=${sort == 'name' and dir == 'asc' ? 'desc' : 'asc'})}">Услуга <span class="sort" th:if="${sort == 'name'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th><a th:href="@{/services(q=${q},sort='type',dir=${sort == 'type' and dir == 'asc' ? 'desc' : 'asc'})}">Тип <span class="sort" th:if="${sort == 'type'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th class="num"><a th:href="@{/services(q=${q},sort='price',dir=${sort == 'price' and dir == 'asc' ? 'desc' : 'asc'})}">Цена <span class="sort" th:if="${sort == 'price'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th class="num"><a th:href="@{/services(q=${q},sort='duration',dir=${sort == 'duration' and dir == 'asc' ? 'desc' : 'asc'})}">Срок <span class="sort" th:if="${sort == 'duration'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th class="hide-sm">Описание</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${services}">
+                <td><strong th:text="${s.name}">Название</strong></td>
+                <td th:text="${s.type}">Тип</td>
+                <td class="num">
+                    <span th:if="${s.price != null}" th:text="${#numbers.formatDecimal(s.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</span>
+                    <span th:if="${s.price == null}" class="muted">по оценке</span>
+                </td>
+                <td class="num">
+                    <span th:if="${s.duration != null}" th:text="${s.duration} + ' дн.'">3 дн.</span>
+                    <span th:if="${s.duration == null}" class="muted">по оценке</span>
+                </td>
+                <td class="hide-sm muted" th:text="${s.description}">Описание</td>
+                <td class="actions">
+                    <a class="btn btn-sm btn-primary" sec:authorize="hasRole('CLIENT')" th:href="@{/orders/new(service=${s.id})}">Заказать</a>
+                    <span sec:authorize="hasRole('ADMIN')">
+                        <a class="btn btn-sm btn-ghost" th:href="@{/admin/services/{id}/edit(id=${s.id})}">Изменить</a>
+                        <form class="inline-form" method="post" th:action="@{/admin/services/{id}/delete(id=${s.id})}"
+                              th:attr="data-confirm='Удалить услугу «' + ${s.name} + '»? Это действие нельзя отменить.',data-confirm-ok='Удалить',data-danger='true'">
+                            <button class="btn btn-sm btn-danger" type="submit">Удалить</button>
+                        </form>
+                    </span>
+                </td>
+            </tr>
+            <tr th:if="${services.isEmpty()}"><td colspan="6" class="empty-cell">Услуги не найдены. Измените условия поиска.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="muted">Найдено услуг: <span th:text="${services.size()}">0</span></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

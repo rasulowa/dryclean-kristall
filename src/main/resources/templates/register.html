@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Регистрация')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div class="card auth-card">
+        <h1>Регистрация клиента</h1>
+        <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Ошибка</div>
+        <div class="alert alert-error" th:if="${#fields.hasErrors('${form.*}')}">Проверьте правильность заполнения формы.</div>
+        <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+            <label>Логин
+                <input type="text" th:field="*{username}" maxlength="40" autocomplete="username">
+                <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">ошибка</span>
+            </label>
+            <label>ФИО
+                <input type="text" th:field="*{fullName}" maxlength="120">
+                <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">ошибка</span>
+            </label>
+            <div class="grid-2">
+                <label>Телефон
+                    <input type="tel" th:field="*{phone}" maxlength="20" placeholder="+7 900 000-00-00">
+                    <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">ошибка</span>
+                </label>
+                <label>E-mail
+                    <input type="email" th:field="*{email}" maxlength="120">
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">ошибка</span>
+                </label>
+            </div>
+            <div class="grid-2">
+                <label>Пароль
+                    <input type="password" th:field="*{password}" autocomplete="new-password">
+                    <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">ошибка</span>
+                </label>
+                <label>Повторите пароль
+                    <input type="password" th:field="*{confirmPassword}" autocomplete="new-password">
+                    <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">ошибка</span>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Создать аккаунт</button>
+        </form>
+        <p class="center">Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

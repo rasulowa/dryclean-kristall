@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Заказ № ' + ${order.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container" th:with="st=${order.status.name()}, ag=${order.agreementStatus.name()}, pay=${order.paymentStatus.name()}">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="section-head">
+        <h1>Заказ № <span th:text="${order.id}">1</span>
+            <span class="badge" th:classappend="'badge-' + ${order.status.css}" th:text="${order.status.title}">Новый</span></h1>
+        <a class="btn btn-ghost" th:href="${staff} ? @{/manager/orders} : @{/orders}">← К списку</a>
+    </div>
+
+    <!-- Ход выполнения -->
+    <ol class="timeline" th:if="${st != 'CANCELLED'}">
+        <li th:each="s : ${steps}" th:classappend="${order.status.ordinal() >= s.ordinal()} ? 'done' : ''" th:text="${s.title}">Шаг</li>
+    </ol>
+    <div class="alert alert-error" th:if="${st == 'CANCELLED'}">Заказ отменён.</div>
+
+    <div class="order-layout">
+        <div class="stack">
+        <section class="card">
+            <h2>Состав заказа</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Услуга</th><th class="num">Кол-во</th><th class="num">Стоимость</th><th class="num">Срок</th></tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${order.items}">
+                        <td th:text="${i.service.name}">Услуга</td>
+                        <td class="num" th:text="${i.quantity}">1</td>
+                        <td class="num">
+                            <span th:if="${i.price != null}" th:text="${#numbers.formatDecimal(i.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</span>
+                            <span th:if="${i.price == null}" class="muted">ожидает оценки</span>
+                        </td>
+                        <td class="num">
+                            <span th:if="${i.duration != null}" th:text="${i.duration} + ' дн.'">3 дн.</span>
+                            <span th:if="${i.duration == null}" class="muted">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="note" th:if="${order.comment != null}">
+                <strong>Комментарий заказчика</strong>
+                <p th:text="${order.comment}">Комментарий</p>
+            </div>
+            <div class="note note-manager" th:if="${order.managerComment != null}">
+                <strong>Комментарий менеджера</strong>
+                <p th:text="${order.managerComment}">Комментарий</p>
+            </div>
+        </section>
+
+        <section class="card receipt-card" id="receipt-block">
+            <h2>Чек об оплате</h2>
+            <div th:if="${order.paidAt != null}" class="receipt-mini">
+                <div class="receipt-ico">✓</div>
+                <div class="receipt-info">
+                    <strong th:text="'Чек № ' + ${order.receiptNumber}">Чек</strong>
+                    <span class="muted" th:text="${#temporals.format(order.paidAt, 'dd.MM.yyyy HH:mm')} + ' · ' + ${order.paymentMethod}">дата</span>
+                    <span class="muted" th:if="${order.paymentStatus.name() == 'REFUNDED'}">Заказ отменён, средства возвращены.</span>
+                </div>
+                <a class="btn btn-ghost btn-sm" th:href="@{/orders/{id}/receipt(id=${order.id})}" target="_blank" rel="noopener">Открыть чек</a>
+            </div>
+            <div th:if="${order.paidAt == null}" class="receipt-empty">
+                <p class="muted" th:if="${payable}">Заказ ещё не оплачен. Чек появится сразу после оплаты.</p>
+                <p class="muted" th:unless="${payable}">Чек появится после оплаты. Оплата станет доступна, когда стоимость заказа будет известна и согласована.</p>
+                <a class="btn btn-primary btn-sm" th:if="${payable and !staff}" th:href="@{/orders/{id}/pay(id=${order.id})}">Оплатить заказ</a>
+            </div>
+        </section>
+        </div>
+
+        <aside class="card summary">
+            <h2>Сведения</h2>
+            <div class="summary-row"><span>Клиент</span><strong th:text="${order.client.fullName}">Клиент</strong></div>
+            <div class="summary-row" th:if="${staff and order.client.phone != null}"><span>Телефон</span><strong th:text="${order.client.phone}">+7</strong></div>
+            <div class="summary-row"><span>Создан</span><strong th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">дата</strong></div>
+            <div class="summary-row"><span>Общая стоимость</span>
+                <strong th:if="${order.totalPrice != null and order.totalPrice.signum() > 0}" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</strong>
+                <strong th:unless="${order.totalPrice != null and order.totalPrice.signum() > 0}">уточняется</strong></div>
+            <div class="summary-row"><span>Максимальный срок</span>
+                <strong th:if="${order.maxDuration != null}" th:text="${order.maxDuration} + ' дн.'">3 дн.</strong>
+                <strong th:if="${order.maxDuration == null}">уточняется</strong></div>
+            <div class="summary-row"><span>Согласование</span><strong th:text="${order.agreementStatus.title}">—</strong></div>
+            <div class="summary-row"><span>Оплата</span><strong th:text="${order.paymentStatus.title}">—</strong></div>
+            <div class="summary-row"><span>Выдан клиенту</span><strong th:text="${order.issued} ? 'да' : 'нет'">нет</strong></div>
+
+            <div class="actions-col">
+                <!-- Действия клиента -->
+                <div th:unless="${staff}">
+                    <form method="post" th:action="@{/orders/{id}/confirm(id=${order.id})}" th:if="${st == 'NEW' and ag == 'PROPOSED'}">
+                        <button class="btn btn-primary btn-block" type="submit">Подтвердить стоимость и срок</button>
+                    </form>
+                    <a class="btn btn-primary btn-block" th:href="@{/orders/{id}/pay(id=${order.id})}" th:if="${payable}">Оплатить заказ</a>
+                    <form method="post" th:action="@{/orders/{id}/cancel(id=${order.id})}" th:if="${st == 'NEW'}"
+                          data-confirm="Отменить заказ? Вернуть его в работу будет нельзя." data-confirm-ok="Да, отменить" data-danger="true">
+                        <button class="btn btn-danger btn-block" type="submit">Отменить заказ</button>
+                    </form>
+                </div>
+
+                <!-- Действия менеджера и администратора -->
+                <div th:if="${staff}">
+                    <a class="btn btn-primary btn-block" th:if="${st == 'NEW' and (ag == 'PENDING_MANAGER' or ag == 'PROPOSED')}"
+                       th:href="@{/manager/orders/{id}/propose(id=${order.id})}"
+                       th:text="${ag == 'PROPOSED'} ? 'Изменить условия' : 'Назначить стоимость и срок'">Назначить</a>
+                    <form method="post" th:action="@{/manager/orders/{id}/action(id=${order.id})}" th:if="${st == 'NEW' and (ag == 'NOT_REQUIRED' or ag == 'CONFIRMED') and pay == 'PAID'}">
+                        <input type="hidden" name="action" value="accept">
+                        <button class="btn btn-primary btn-block" type="submit">Принять заказ</button>
+                    </form>
+                    <p class="hint" th:if="${st == 'NEW' and ag == 'PROPOSED'}">Ожидается подтверждение условий клиентом.</p>
+                    <p class="hint" th:if="${st == 'NEW' and (ag == 'NOT_REQUIRED' or ag == 'CONFIRMED') and pay == 'UNPAID'}">Ожидается оплата заказа клиентом (или примите оплату на месте).</p>
+                    <form method="post" th:action="@{/manager/orders/{id}/action(id=${order.id})}" th:if="${st == 'ACCEPTED'}">
+                        <input type="hidden" name="action" value="start">
+                        <button class="btn btn-primary btn-block" type="submit">Передать в работу</button>
+                    </form>
+                    <form method="post" th:action="@{/manager/orders/{id}/action(id=${order.id})}" th:if="${st == 'IN_PROGRESS'}">
+                        <input type="hidden" name="action" value="ready">
+                        <button class="btn btn-primary btn-block" type="submit">Заказ готов</button>
+                    </form>
+                    <form method="post" th:action="@{/manager/orders/{id}/action(id=${order.id})}" th:if="${payable}">
+                        <input type="hidden" name="action" value="pay">
+                        <button class="btn btn-primary btn-block" type="submit">Принять оплату</button>
+                    </form>
+                    <form method="post" th:action="@{/manager/orders/{id}/action(id=${order.id})}" th:if="${st == 'READY' and pay == 'PAID' and !order.issued}">
+                        <input type="hidden" name="action" value="issue">
+                        <button class="btn btn-primary btn-block" type="submit">Подтвердить выдачу</button>
+                    </form>
+                    <form method="post" th:action="@{/manager/orders/{id}/action(id=${order.id})}" th:if="${st == 'NEW' or st == 'ACCEPTED'}"
+                          data-confirm="Отменить заказ? Вернуть его в работу будет нельзя." data-confirm-ok="Да, отменить" data-danger="true">
+                        <input type="hidden" name="action" value="cancel">
+                        <button class="btn btn-ghost btn-block" type="submit">Отменить заказ</button>
+                    </form>
+                    <form method="post" th:action="@{/manager/orders/{id}/delete(id=${order.id})}"
+                          data-confirm="Удалить заказ безвозвратно?" data-confirm-ok="Удалить" data-danger="true">
+                        <button class="btn btn-danger btn-block" type="submit">Удалить заказ</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

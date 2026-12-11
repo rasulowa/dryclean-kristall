@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Доступ запрещён')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div class="card error-card">
+        <div class="error-code">403</div>
+        <h1>Доступ запрещён</h1>
+        <p>У вас нет прав для просмотра этой страницы. Войдите под учётной записью с нужной ролью.</p>
+        <div class="form-actions center-actions">
+            <a class="btn btn-primary" th:href="@{/}">На главную</a>
+            <a class="btn btn-ghost" href="javascript:history.back()">Назад</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

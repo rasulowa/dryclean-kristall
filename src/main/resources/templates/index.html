@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Главная')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="hero">
+        <div>
+            <h1>Чистота без хлопот</h1>
+            <p>Выберите услуги, мы сами рассчитаем стоимость и срок. Нестандартная работа? Опишите её — менеджер оценит и согласует условия.</p>
+            <div class="hero-actions" sec:authorize="hasRole('CLIENT')">
+                <a class="btn btn-primary" th:href="@{/orders/new}">Оформить заказ</a>
+                <a class="btn btn-ghost" th:href="@{/services}">Прайс-лист</a>
+            </div>
+            <div class="hero-actions" sec:authorize="hasAnyRole('MANAGER','ADMIN')">
+                <a class="btn btn-primary" th:href="@{/manager/orders}">Перейти к заказам</a>
+                <a class="btn btn-ghost" th:href="@{/stats}">Статистика</a>
+            </div>
+        </div>
+        <img class="hero-img" th:src="@{/img/logo.svg}" alt="" width="140" height="140">
+    </section>
+
+    <!-- Панель сотрудника -->
+    <section class="cards" sec:authorize="hasAnyRole('MANAGER','ADMIN')">
+        <a class="card tile" th:href="@{/manager/orders(status='NEW')}">
+            <span class="tile-num" th:text="${newOrders}">0</span>
+            <span>новых заказов ожидают проверки</span>
+        </a>
+        <a class="card tile" th:href="@{/manager/clients}">
+            <span class="tile-icon">👥</span><span>Клиенты</span>
+        </a>
+        <a class="card tile" th:href="@{/services}">
+            <span class="tile-icon">🧺</span><span>Услуги и тарифы</span>
+        </a>
+        <a class="card tile" th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">
+            <span class="tile-icon">🔐</span><span>Пользователи и роли</span>
+        </a>
+    </section>
+
+    <!-- Панель клиента -->
+    <section sec:authorize="hasRole('CLIENT')">
+        <div class="section-head">
+            <h2>Последние заказы</h2>
+            <a th:href="@{/orders}" th:if="${total != null and total > 0}">Все заказы (<span th:text="${total}">0</span>)</a>
+        </div>
+        <div class="card empty" th:if="${recent == null or recent.isEmpty()}">
+            <p>У вас пока нет заказов.</p>
+            <a class="btn btn-primary" th:href="@{/orders/new}">Оформить первый заказ</a>
+        </div>
+        <div class="cards" th:if="${recent != null and !recent.isEmpty()}">
+            <a class="card order-card" th:each="o : ${recent}" th:href="@{/orders/{id}(id=${o.id})}">
+                <div class="order-card-top">
+                    <strong>Заказ № <span th:text="${o.id}">1</span></strong>
+                    <span class="badge" th:classappend="'badge-' + ${o.status.css}" th:text="${o.status.title}">Новый</span>
+                </div>
+                <div class="muted" th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}">дата</div>
+                <div class="order-card-sum">
+                    <span th:if="${o.totalPrice != null and o.totalPrice.signum() > 0}" th:text="${#numbers.formatDecimal(o.totalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</span>
+                    <span th:unless="${o.totalPrice != null and o.totalPrice.signum() > 0}" class="muted">стоимость уточняется</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="how">
+        <div class="how-head">
+            <h2>Как это работает</h2>
+            <p class="muted">Пять простых шагов от выбора услуги до готовых изделий</p>
+        </div>
+        <ol class="how-steps">
+            <li><span class="how-num">1</span><strong>Выбор услуг</strong><span>Укажите услуги и количество изделий.</span></li>
+            <li><span class="how-num">2</span><strong>Расчёт</strong><span>Система считает стоимость и максимальный срок.</span></li>
+            <li><span class="how-num">3</span><strong>Оплата</strong><span>Оплатите заказ при оформлении, чек сохранится в карточке.</span></li>
+            <li><span class="how-num">4</span><strong>Выполнение</strong><span>Менеджер принимает заказ, а вы следите за статусом.</span></li>
+            <li><span class="how-num">5</span><strong>Получение</strong><span>Заберите готовые изделия в пункте выдачи.</span></li>
+        </ol>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card">
+        <h1 th:text="${title}">Услуга</h1>
+        <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Ошибка</div>
+        <div class="alert alert-error" th:if="${#fields.hasErrors('${form.*}')}">Проверьте правильность заполнения формы.</div>
+        <form th:action="@{/admin/services}" th:object="${form}" method="post" class="form" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <label>Название
+                <input type="text" th:field="*{name}" maxlength="120">
+                <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">ошибка</span>
+            </label>
+            <label>Тип
+                <input type="text" th:field="*{type}" maxlength="60" list="types" placeholder="Например: Одежда, Обувь, Текстиль">
+                <datalist id="types">
+                    <option value="Одежда"></option><option value="Обувь"></option><option value="Текстиль"></option>
+                    <option value="Мебель"></option><option value="Кожа и мех"></option><option value="Аксессуары"></option>
+                </datalist>
+                <span class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">ошибка</span>
+            </label>
+            <label class="check">
+                <input type="checkbox" th:field="*{custom}" id="custom">
+                Индивидуальная услуга (стоимость и срок определяет менеджер)
+            </label>
+            <div class="grid-2" id="price-fields">
+                <label>Стоимость, ₽
+                    <input type="number" th:field="*{price}" step="0.01" min="0.01" max="100000" id="price">
+                </label>
+                <label>Стандартный срок, дней
+                    <input type="number" th:field="*{duration}" step="1" min="1" max="365" id="duration">
+                </label>
+            </div>
+            <label>Описание
+                <textarea th:field="*{description}" rows="4" maxlength="1000"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">ошибка</span>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+                <a class="btn btn-ghost" th:href="@{/services}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

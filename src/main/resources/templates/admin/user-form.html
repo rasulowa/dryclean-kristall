@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новый пользователь')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div class="card">
+        <h1>Новый пользователь</h1>
+        <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Ошибка</div>
+        <form th:action="@{/admin/users}" th:object="${form}" method="post" class="form" novalidate>
+            <label>Логин
+                <input type="text" th:field="*{username}" maxlength="40">
+                <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">ошибка</span>
+            </label>
+            <label>Пароль
+                <input type="password" th:field="*{password}" autocomplete="new-password">
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">ошибка</span>
+            </label>
+            <label>Роль
+                <select th:field="*{role}">
+                    <option value="">— выберите —</option>
+                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r == 'CLIENT' ? 'Клиент' : (r == 'MANAGER' ? 'Менеджер' : 'Администратор')}">Роль</option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">ошибка</span>
+            </label>
+            <label>ФИО <span class="muted">(для клиента)</span>
+                <input type="text" th:field="*{fullName}" maxlength="120">
+            </label>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Создать</button>
+                <a class="btn btn-ghost" th:href="@{/admin/users}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

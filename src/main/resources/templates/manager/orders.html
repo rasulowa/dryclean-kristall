@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Заказы')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="section-head"><h1>Все заказы</h1></div>
+
+    <form class="filterbar" method="get" th:action="@{/manager/orders}" data-autosubmit>
+        <div class="searchbar">
+            <input type="search" name="q" th:value="${q}" placeholder="Клиент или номер заказа">
+            <button type="submit">Найти</button>
+        </div>
+        <div class="dd" data-dd>
+            <input type="hidden" name="status" th:value="${status}">
+            <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-cap">Статус</span>
+                <span class="dd-label" th:text="${status != null} ? ${status.title} : 'Все статусы'">Все статусы</span>
+            </button>
+            <ul class="dd-menu" role="listbox" hidden>
+                <li role="option" data-value="" data-label="Все статусы" th:classappend="${status == null} ? 'selected'">
+                    <span class="dd-text">Все статусы</span><b th:text="${total}">0</b></li>
+                <li role="option" th:each="s : ${statuses}" th:attr="data-value=${s},data-label=${s.title}" th:classappend="${s == status} ? 'selected'">
+                    <span class="dot" th:classappend="'dot-' + ${s.css}"></span><span class="dd-text" th:text="${s.title}">Статус</span> <b th:text="${counts.get(s)}">0</b></li>
+            </ul>
+        </div>
+        <div class="datebox"><span>С</span><input type="date" name="from" th:value="${from}" aria-label="С даты"></div>
+        <div class="datebox"><span>По</span><input type="date" name="to" th:value="${to}" aria-label="По дату"></div>
+        <input type="hidden" name="sort" th:value="${sort}">
+        <input type="hidden" name="dir" th:value="${dir}">
+        <a class="link-reset" th:href="@{/manager/orders}" th:if="${(q != null and !q.isBlank()) or status != null or from != null or to != null}">Сбросить</a>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th><a th:href="@{/manager/orders(q=${q},status=${status},from=${from},to=${to},sort='id',dir=${sort == 'id' and dir == 'asc' ? 'desc' : 'asc'})}">№ <span class="sort" th:if="${sort == 'id'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th><a th:href="@{/manager/orders(q=${q},status=${status},from=${from},to=${to},sort='date',dir=${sort == 'date' and dir == 'asc' ? 'desc' : 'asc'})}">Дата <span class="sort" th:if="${sort == 'date'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th><a th:href="@{/manager/orders(q=${q},status=${status},from=${from},to=${to},sort='client',dir=${sort == 'client' and dir == 'asc' ? 'desc' : 'asc'})}">Клиент <span class="sort" th:if="${sort == 'client'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th class="hide-sm">Состав</th>
+                <th class="num"><a th:href="@{/manager/orders(q=${q},status=${status},from=${from},to=${to},sort='price',dir=${sort == 'price' and dir == 'asc' ? 'desc' : 'asc'})}">Стоимость <span class="sort" th:if="${sort == 'price'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th class="num">Срок</th>
+                <th><a th:href="@{/manager/orders(q=${q},status=${status},from=${from},to=${to},sort='status',dir=${sort == 'status' and dir == 'asc' ? 'desc' : 'asc'})}">Статус <span class="sort" th:if="${sort == 'status'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th>Оплата</th>
+                <th class="col-action">Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${orders}">
+                <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="'№ ' + ${o.id}">№ 1</a></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}">дата</td>
+                <td th:text="${o.client.fullName}">Клиент</td>
+                <td class="hide-sm"><span th:each="i, st : ${o.items}" th:text="${i.service.name} + ' × ' + ${i.quantity} + (${st.last} ? '' : '; ')">услуга</span></td>
+                <td class="num">
+                    <span th:if="${o.totalPrice != null and o.totalPrice.signum() > 0}" th:text="${#numbers.formatDecimal(o.totalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</span>
+                    <span th:unless="${o.totalPrice != null and o.totalPrice.signum() > 0}" class="muted">уточняется</span>
+                </td>
+                <td class="num"><span th:if="${o.maxDuration != null}" th:text="${o.maxDuration} + ' дн.'">3 дн.</span><span th:if="${o.maxDuration == null}" class="muted">—</span></td>
+                <td class="status-cell"><th:block th:replace="~{fragments/layout :: statusCell(${o}, true)}"></th:block></td>
+                <td th:text="${o.paymentStatus.title}">Не оплачен</td>
+                <td class="col-action" th:with="st=${o.status.name()}, ag=${o.agreementStatus.name()}, pay=${o.paymentStatus.name()}">
+                    <a class="btn btn-primary btn-sm" th:if="${st == 'NEW' and (ag == 'PENDING_MANAGER' or ag == 'PROPOSED')}"
+                       th:href="@{/manager/orders/{id}/propose(id=${o.id})}" th:text="${ag == 'PROPOSED'} ? 'Изменить условия' : 'Назначить цену'">Назначить</a>
+                    <form class="quick-form" method="post" th:action="@{/manager/orders/{id}/action(id=${o.id})}"
+                          th:if="${(st == 'NEW' and (ag == 'NOT_REQUIRED' or ag == 'CONFIRMED')) or st == 'ACCEPTED' or st == 'IN_PROGRESS' or (st == 'READY' and pay == 'PAID' and !o.issued)}">
+                        <input type="hidden" name="back" value="list">
+                        <input type="hidden" name="action"
+                               th:value="${st == 'NEW'} ? (${pay == 'UNPAID'} ? 'pay' : 'accept') : (${st == 'ACCEPTED'} ? 'start' : (${st == 'IN_PROGRESS'} ? 'ready' : 'issue'))">
+                        <button class="btn btn-primary btn-sm" type="submit"
+                                th:text="${st == 'NEW'} ? (${pay == 'UNPAID'} ? 'Принять оплату' : 'Принять') : (${st == 'ACCEPTED'} ? 'В работу' : (${st == 'IN_PROGRESS'} ? 'Готов' : 'Выдать'))">Действие</button>
+                    </form>
+                    <span class="muted" th:if="${st == 'COMPLETED' or st == 'CANCELLED'}">—</span>
+                </td>
+            </tr>
+            <tr th:if="${orders.isEmpty()}"><td colspan="9" class="empty-cell">Заказов не найдено. Измените условия фильтра.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="muted">Найдено заказов: <span th:text="${orders.size()}">0</span></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

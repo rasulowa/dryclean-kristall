@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Об авторе')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div class="section-head"><h1>Об авторе</h1></div>
+    <section class="card about">
+        <div class="about-top">
+            <div class="about-avatar" aria-hidden="true" th:text="${#strings.substring(name,0,1)}">Р</div>
+            <div>
+                <h2 th:text="${name}">ФИО</h2>
+                <p class="muted" th:text="${group} + ', ' + ${university}">Группа, вуз</p>
+            </div>
+        </div>
+        <dl class="about-list">
+            <dt>Контакты</dt>
+            <dd>
+                <div>E-mail: <a th:href="'mailto:' + ${email}" th:text="${email}"></a></div>
+                <div>Телефон: <span th:text="${phone}"></span></div>
+            </dd>
+            <dt>Опыт работы с технологиями проекта</dt>
+            <dd>
+                Язык Java и объектно-ориентированное программирование; фреймворк Spring Boot (Spring MVC, Spring Security, Spring Data JPA);
+                ORM Hibernate и СУБД PostgreSQL; шаблонизатор Thymeleaf, HTML, CSS и JavaScript; система сборки Maven.
+                Опыт получен при изучении дисциплины «Современные технологии программирования» и в учебных проектах.
+            </dd>
+            <dt>Сроки работы над проектом</dt>
+            <dd>Начало: <b th:text="${startDate}"></b> &nbsp;·&nbsp; завершение: <b th:text="${endDate}"></b></dd>
+            <dt>О проекте</dt>
+            <dd>Информационно-справочная система химчистки «Кристалл» — курсовая работа по дисциплине «Современные технологии программирования».</dd>
+        </dl>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

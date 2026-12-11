@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf != null} ? ${_csrf.token} : ''">
+    <meta name="_csrf_header" th:content="${_csrf != null} ? ${_csrf.headerName} : 'X-CSRF-TOKEN'">
+    <title th:text="${title} + ' — Кристалл'">Кристалл</title>
+    <link rel="icon" th:href="@{/img/logo.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="site-header" th:fragment="nav">
+    <div class="container header-inner">
+        <a class="brand" th:href="@{/}">
+            <img th:src="@{/img/logo.svg}" alt="" width="38" height="38">
+            <span class="brand-text"><b>Кристалл</b><small>химчистка</small></span>
+        </a>
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Меню">
+        <label for="nav-toggle" class="nav-burger"><span></span><span></span><span></span></label>
+        <nav class="main-nav">
+            <a th:href="@{/}" sec:authorize="isAuthenticated()">Главная</a>
+            <a th:href="@{/services}" sec:authorize="isAuthenticated()">Услуги</a>
+            <a th:href="@{/orders}" sec:authorize="hasRole('CLIENT')">Мои заказы</a>
+            <a th:href="@{/orders/new}" sec:authorize="hasRole('CLIENT')">Новый заказ</a>
+            <a th:href="@{/manager/orders}" sec:authorize="hasAnyRole('MANAGER','ADMIN')">Заказы</a>
+            <a th:href="@{/manager/clients}" sec:authorize="hasAnyRole('MANAGER','ADMIN')">Клиенты</a>
+            <a th:href="@{/stats}" sec:authorize="hasRole('ADMIN')">Статистика</a>
+            <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+            <a th:href="@{/about}" sec:authorize="isAuthenticated()">Об авторе</a>
+
+            <span class="nav-user" sec:authorize="isAuthenticated()">
+                <span class="user-pill">
+                    <svg class="user-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>
+                    <span class="user-name" sec:authorize="hasRole('ADMIN')">Администратор</span>
+                    <span class="user-name" sec:authorize="hasRole('MANAGER')">Менеджер</span>
+                    <span class="user-name" sec:authorize="hasRole('CLIENT')">Клиент</span>
+                </span>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-ghost btn-sm">Выйти</button>
+                </form>
+            </span>
+            <span class="nav-user" sec:authorize="!isAuthenticated()">
+                <a class="btn btn-ghost btn-sm" th:href="@{/login}">Войти</a>
+                <a class="btn btn-primary btn-sm" th:href="@{/register}">Регистрация</a>
+            </span>
+        </nav>
+    </div>
+</header>
+
+<th:block th:fragment="statusCell(o, staff)">
+    <span class="badge badge-dot" th:classappend="'badge-' + ${o.status.css}" th:text="${o.status.title}">Новый</span>
+    <span class="sub sub-warn" th:if="${o.status.name() == 'NEW' and o.agreementStatus.name() == 'PENDING_MANAGER'}"
+          th:text="${staff} ? 'Нужна оценка менеджера' : 'Менеджер оценивает работу'">Нужна оценка</span>
+    <span class="sub sub-warn" th:if="${o.status.name() == 'NEW' and o.agreementStatus.name() == 'PROPOSED'}"
+          th:text="${staff} ? 'Ждём подтверждения клиента' : 'Подтвердите стоимость и срок'">Ждём подтверждения</span>
+    <span class="sub sub-ok" th:if="${o.status.name() == 'NEW' and o.agreementStatus.name() == 'CONFIRMED'}">Условия согласованы</span>
+    <span class="sub sub-ok" th:if="${o.status.name() == 'READY' and o.paymentStatus.name() == 'PAID' and !o.issued}">Оплачен, ждёт выдачи</span>
+    <span class="sub sub-warn"
+          th:if="${o.paymentStatus.name() == 'UNPAID' and (o.status.name() == 'NEW' or o.status.name() == 'ACCEPTED' or o.status.name() == 'IN_PROGRESS' or o.status.name() == 'READY') and (o.agreementStatus.name() == 'NOT_REQUIRED' or o.agreementStatus.name() == 'CONFIRMED')}"
+          th:text="${staff} ? 'Ждёт оплаты' : 'Оплатите заказ'">Ждёт оплаты</span>
+</th:block>
+
+<div class="toasts" th:fragment="flash">
+    <div class="toast toast-success" th:if="${success != null}" role="status">
+        <span th:text="${success}">Готово</span><button type="button" class="toast-close" aria-label="Закрыть">×</button>
+    </div>
+    <div class="toast toast-error" th:if="${error != null}" role="alert">
+        <span th:text="${error}">Ошибка</span><button type="button" class="toast-close" aria-label="Закрыть">×</button>
+    </div>
+</div>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <div class="footer-logo"><img th:src="@{/img/logo.svg}" alt="" width="36" height="36"><strong>Кристалл</strong></div>
+            <p>Профессиональная химчистка одежды, обуви, ковров и текстиля. Бережный уход и точные сроки.</p>
+        </div>
+        <div>
+            <h4>Клиентам</h4>
+            <ul>
+                <li><a th:href="@{/services}">Услуги и цены</a></li>
+                <li sec:authorize="hasRole('CLIENT')"><a th:href="@{/orders/new}">Оформить заказ</a></li>
+                <li sec:authorize="hasRole('CLIENT')"><a th:href="@{/orders}">Мои заказы</a></li>
+                <li sec:authorize="hasAnyRole('MANAGER','ADMIN')"><a th:href="@{/manager/orders}">Заказы</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/register}">Регистрация</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Контакты</h4>
+            <ul class="contacts">
+                <li>г. Москва, ул. Тверская, д. 10</li>
+                <li><a href="tel:+74951234567">+7 (495) 123-45-67</a></li>
+                <li><a href="mailto:info@kristall-clean.ru">info@kristall-clean.ru</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Режим работы</h4>
+            <ul class="contacts">
+                <li>Пн–Пт: 9:00–20:00</li>
+                <li>Сб–Вс: 10:00–18:00</li>
+                <li>Без перерывов</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom"><div class="container">© 2026 Химчистка «Кристалл». Все права защищены.</div></div>
+</footer>
+</body>
+</html>

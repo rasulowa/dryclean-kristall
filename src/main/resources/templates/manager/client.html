@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Клиент')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="${client.fullName}">Клиент</h1>
+        <a class="btn btn-ghost" th:href="@{/manager/clients}">← К списку клиентов</a>
+    </div>
+
+    <section class="kpis kpis-3">
+        <div class="kpi"><div><span class="kpi-label">Заказов</span><strong class="kpi-value" th:text="${orders.size()}">0</strong></div></div>
+        <div class="kpi"><div><span class="kpi-label">Сумма заказов (без отменённых)</span><strong class="kpi-value" th:text="${#numbers.formatDecimal(sum, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</strong></div></div>
+        <div class="kpi"><div><span class="kpi-label">Оплачено</span><strong class="kpi-value" th:text="${#numbers.formatDecimal(paid, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</strong></div></div>
+    </section>
+
+    <section class="card">
+        <h2>Контактные данные</h2>
+        <div class="summary-row"><span>Телефон</span><strong th:text="${client.phone != null} ? ${client.phone} : '—'">—</strong></div>
+        <div class="summary-row"><span>E-mail</span><strong th:text="${client.email != null} ? ${client.email} : '—'">—</strong></div>
+        <div class="summary-row"><span>Логин</span><strong th:text="${client.user != null} ? ${client.user.username} : '—'">—</strong></div>
+    </section>
+
+    <h2 class="block-title">Заказы клиента</h2>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr><th>№</th><th>Дата</th><th class="hide-sm">Состав</th><th class="num">Стоимость</th><th class="num">Срок</th><th>Статус</th><th>Оплата</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${orders}">
+                <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="'№ ' + ${o.id}">№ 1</a></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}">дата</td>
+                <td class="hide-sm"><span th:each="i, st : ${o.items}" th:text="${i.service.name} + ' × ' + ${i.quantity} + (${st.last} ? '' : '; ')">услуга</span></td>
+                <td class="num">
+                    <span th:if="${o.totalPrice != null and o.totalPrice.signum() > 0}" th:text="${#numbers.formatDecimal(o.totalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</span>
+                    <span th:unless="${o.totalPrice != null and o.totalPrice.signum() > 0}" class="muted">уточняется</span>
+                </td>
+                <td class="num"><span th:if="${o.maxDuration != null}" th:text="${o.maxDuration} + ' дн.'">3 дн.</span><span th:if="${o.maxDuration == null}" class="muted">—</span></td>
+                <td class="status-cell"><th:block th:replace="~{fragments/layout :: statusCell(${o}, true)}"></th:block></td>
+                <td th:text="${o.paymentStatus.title}">Не оплачен</td>
+            </tr>
+            <tr th:if="${orders.isEmpty()}"><td colspan="7" class="empty-cell">У клиента пока нет заказов.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

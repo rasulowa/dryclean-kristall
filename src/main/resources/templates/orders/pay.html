@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Оплата заказа')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div class="card auth-card">
+        <h1>Оплата заказа № <span th:text="${order.id}">1</span></h1>
+        <p class="muted">Оплата вносится при оформлении: после неё менеджер примет заказ в работу, а чек сохранится в карточке заказа.</p>
+        <div class="pay-total">К оплате: <strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</strong></div>
+        <div class="alert alert-info">Учебный проект: деньги не списываются, данные карты нигде не сохраняются.
+            Для проверки используйте номер <b>4242 4242 4242 4242</b>, любой будущий срок и любой CVC из 3 цифр.</div>
+        <form th:action="@{/orders/{id}/pay(id=${order.id})}" th:object="${form}" method="post" class="form" novalidate autocomplete="off">
+            <label>Номер карты
+                <input type="text" th:field="*{cardNumber}" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="off">
+                <span class="field-error" th:if="${#fields.hasErrors('cardNumber')}" th:errors="*{cardNumber}">ошибка</span>
+            </label>
+            <label>Владелец карты
+                <input type="text" th:field="*{holder}" placeholder="IVAN IVANOV" autocomplete="off">
+                <span class="field-error" th:if="${#fields.hasErrors('holder')}" th:errors="*{holder}">ошибка</span>
+            </label>
+            <div class="grid-2">
+                <label>Срок действия
+                    <input type="text" th:field="*{expiry}" inputmode="numeric" maxlength="5" placeholder="ММ/ГГ" autocomplete="off">
+                    <span class="field-error" th:if="${#fields.hasErrors('expiry')}" th:errors="*{expiry}">ошибка</span>
+                </label>
+                <label>CVC
+                    <input type="password" th:field="*{cvc}" inputmode="numeric" maxlength="3" placeholder="***" autocomplete="off">
+                    <span class="field-error" th:if="${#fields.hasErrors('cvc')}" th:errors="*{cvc}">ошибка</span>
+                </label>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Оплатить</button>
+        </form>
+        <p class="center"><a th:href="@{/orders/{id}(id=${order.id})}">Оплатить позже</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/pay.js}"></script>
+</body>
+</html>

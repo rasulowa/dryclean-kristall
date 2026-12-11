@@ -1,0 +1,45 @@
+# Основной профиль: PostgreSQL. Параметры можно переопределить переменными окружения.
+spring:
+  application:
+    name: dryclean-info-system
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dryclean}
+    username: ${DB_USER:dryclean}
+    password: ${DB_PASSWORD:dryclean}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+  thymeleaf:
+    cache: false
+  messages:
+    encoding: UTF-8
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  error:
+    path: /error
+    include-message: never
+    include-stacktrace: never
+logging:
+  level:
+    root: INFO
+
+# Данные страницы «Об авторе»
+app:
+  author:
+    name: ${AUTHOR_NAME:Расулова Джемал}
+    group: ${AUTHOR_GROUP:ТРПО24-3}
+    university: Финансовый университет при Правительстве Российской Федерации
+    email: ${AUTHOR_EMAIL:248570@edu.fa.ru}
+    phone: ${AUTHOR_PHONE:+7 977 177 5966}
+    start-date: ${AUTHOR_START:01.10.2026}
+    end-date: ${AUTHOR_END:11.12.2026}

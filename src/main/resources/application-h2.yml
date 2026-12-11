@@ -1,0 +1,10 @@
+# Профиль h2: база данных в памяти, PostgreSQL устанавливать не нужно (для демонстрации).
+spring:
+  datasource:
+    url: jdbc:h2:mem:dryclean;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop

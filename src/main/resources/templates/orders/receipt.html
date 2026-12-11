@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Чек № ' + ${order.receiptNumber})}"></head>
+<body class="receipt-page">
+<main class="receipt-wrap">
+    <article class="receipt">
+        <header class="receipt-head">
+            <img th:src="@{/img/logo.svg}" alt="" width="40" height="40">
+            <div>
+                <strong>Химчистка «Кристалл»</strong>
+                <span>г. Москва, ул. Тверская, д. 10 · +7 (495) 123-45-67</span>
+            </div>
+        </header>
+        <h1>Кассовый чек</h1>
+        <dl class="receipt-meta">
+            <div><dt>Чек №</dt><dd th:text="${order.receiptNumber}">Ч-20260101-000001</dd></div>
+            <div><dt>Дата и время</dt><dd th:text="${#temporals.format(order.paidAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 10:00</dd></div>
+            <div><dt>Заказ</dt><dd th:text="'№ ' + ${order.id}">№ 1</dd></div>
+            <div><dt>Клиент</dt><dd th:text="${order.client.fullName}">Клиент</dd></div>
+            <div><dt>Способ оплаты</dt><dd th:text="${order.paymentMethod}">Банковская карта</dd></div>
+        </dl>
+        <table class="receipt-table">
+            <thead><tr><th>Услуга</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${order.items}">
+                <td th:text="${i.service.name}">Услуга</td>
+                <td class="num" th:text="${i.quantity}">1</td>
+                <td class="num" th:text="${#numbers.formatDecimal(i.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</td>
+            </tr>
+            </tbody>
+            <tfoot><tr><td colspan="2">Итого</td><td class="num" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</td></tr></tfoot>
+        </table>
+        <p class="receipt-status" th:if="${order.paymentStatus.name() == 'PAID'}">ОПЛАЧЕНО</p>
+        <p class="receipt-status refunded" th:if="${order.paymentStatus.name() == 'REFUNDED'}">ВОЗВРАТ СРЕДСТВ</p>
+        <p class="receipt-foot">Спасибо, что выбрали «Кристалл». Сохраните чек до получения заказа.</p>
+    </article>
+    <div class="receipt-actions no-print">
+        <button class="btn btn-primary" type="button" onclick="window.print()">Распечатать</button>
+        <a class="btn btn-ghost" th:href="@{/orders/{id}(id=${order.id})}">← К заказу</a>
+    </div>
+</main>
+</body>
+</html>

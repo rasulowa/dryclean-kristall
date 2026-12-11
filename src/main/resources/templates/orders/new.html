@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новый заказ')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Оформление заказа</h1>
+    <form th:action="@{/orders}" method="post" id="order-form" class="order-layout">
+        <section class="card">
+            <h2>Услуги</h2>
+            <p class="muted">Выберите одну или несколько услуг и укажите количество изделий. Стоимость и срок рассчитываются автоматически.</p>
+            <div id="items"></div>
+            <button type="button" class="btn btn-ghost" id="add-row">+ Добавить услугу</button>
+
+            <div id="comment-block" class="comment-block" hidden>
+                <label>Комментарий заказчика <span class="muted">(обязателен для индивидуальной услуги)</span>
+                    <textarea name="comment" id="comment" rows="4" maxlength="2000"
+                              placeholder="Опишите, что необходимо сделать. Например: удалить сложное пятно с дивана и восстановить внешний вид ткани."></textarea>
+                </label>
+                <p class="hint">Менеджер оценит работу, назначит стоимость и срок и отправит их вам на подтверждение.</p>
+            </div>
+        </section>
+
+        <aside class="card summary" id="summary">
+            <h2>Итого</h2>
+            <div id="calc-empty" class="muted">Добавьте услуги, чтобы увидеть расчёт.</div>
+            <table class="table compact" id="calc-table" hidden>
+                <tbody id="calc-lines"></tbody>
+            </table>
+            <div class="summary-row" id="calc-total-row" hidden><span>Общая стоимость</span><strong id="calc-total">—</strong></div>
+            <div class="summary-row" id="calc-days-row" hidden><span>Максимальный срок</span><strong id="calc-days">—</strong></div>
+            <p class="hint" id="calc-custom" hidden>Стоимость и срок индивидуальной работы будут назначены менеджером после проверки заказа.</p>
+            <p class="field-error" id="calc-error" hidden></p>
+            <button class="btn btn-primary btn-block" type="submit" id="submit-btn" disabled>Оформить заказ</button>
+        </aside>
+    </form>
+
+    <!-- Шаблон строки заказа -->
+    <template id="row-template">
+        <div class="item-row">
+            <select class="svc" required>
+                <option value="">— выберите услугу —</option>
+                <option th:each="s : ${services}" th:value="${s.id}" th:attr="data-custom=${s.custom}"
+                        th:text="${s.name} + (${s.price != null} ? ' — ' + ${#numbers.formatDecimal(s.price, 1, 'WHITESPACE', 0, 'POINT')} + ' ₽, ' + ${s.duration} + ' дн.' : ' — по оценке менеджера')">Услуга</option>
+            </select>
+            <input class="qty" type="number" min="1" max="100" value="1" required aria-label="Количество изделий">
+            <button type="button" class="btn-icon remove" aria-label="Удалить строку">×</button>
+        </div>
+    </template>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/order-form.js}"></script>
+</body>
+</html>

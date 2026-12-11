@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Код подтверждения')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card auth-card">
+        <ol class="reset-steps"><li class="done">E-mail</li><li class="active">Код</li><li>Новый пароль</li></ol>
+        <h1>Введите код</h1>
+        <p class="muted">Если адрес <strong th:text="${maskedEmail}">iv***@example.com</strong> зарегистрирован в системе,
+            на него отправлен шестизначный код. Код действует 10 минут.</p>
+        <div class="alert alert-info" th:if="${demoCode != null}">
+            Демонстрационный режим: почтовый сервер не подключён, письмо не отправляется.
+            Ваш код: <strong class="demo-code" th:text="${demoCode}">123456</strong>
+        </div>
+        <form th:action="@{/forgot-password/verify}" th:object="${form}" method="post" class="form" novalidate>
+            <label>Код из письма
+                <input type="text" th:field="*{code}" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+                       class="code-input" placeholder="000000" autofocus>
+                <span class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">ошибка</span>
+            </label>
+            <div class="alert alert-error" th:if="${verifyError != null}" th:text="${verifyError}">Ошибка</div>
+            <button class="btn btn-primary btn-block" type="submit">Подтвердить</button>
+        </form>
+        <form th:action="@{/forgot-password/resend}" method="post" class="resend">
+            <button type="submit" class="btn btn-ghost btn-block" id="resend-btn"
+                    th:attr="data-seconds=${secondsLeft}" th:disabled="${secondsLeft > 0}">
+                <span th:if="${secondsLeft == 0}">Отправить код повторно</span>
+                <span th:if="${secondsLeft > 0}">Отправить код повторно можно через <b th:text="${secondsLeft}">30</b> сек.</span>
+            </button>
+        </form>
+        <p class="center"><a th:href="@{/forgot-password}">← Изменить e-mail</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/resend-timer.js}"></script>
+</body>
+</html>

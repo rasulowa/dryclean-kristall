@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Статистика')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-title">
+        <h1>Статистика</h1>
+        <p class="muted">Сводка по пользователям, заказам и услугам химчистки</p>
+    </div>
+
+    <section class="kpis">
+        <div class="kpi"><span class="kpi-icon kpi-blue">👥</span><div><span class="kpi-label">Пользователей</span><strong class="kpi-value" th:text="${stats.users()}">0</strong></div></div>
+        <div class="kpi"><span class="kpi-icon kpi-teal">🧾</span><div><span class="kpi-label">Клиентов</span><strong class="kpi-value" th:text="${stats.clients()}">0</strong></div></div>
+        <div class="kpi"><span class="kpi-icon kpi-violet">📦</span><div><span class="kpi-label">Заказов всего</span><strong class="kpi-value" th:text="${stats.orders()}">0</strong></div></div>
+        <div class="kpi"><span class="kpi-icon kpi-amber">₽</span><div><span class="kpi-label">Средняя стоимость заказа</span><strong class="kpi-value" th:text="${#numbers.formatDecimal(stats.avgPrice(), 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</strong></div></div>
+        <div class="kpi"><span class="kpi-icon kpi-rose">⏱</span><div><span class="kpi-label">Средний срок заказа</span><strong class="kpi-value" th:text="${#numbers.formatDecimal(stats.avgDuration(), 1, 0)} + ' дн.'">0 дн.</strong></div></div>
+        <div class="kpi"><span class="kpi-icon kpi-green">💰</span><div><span class="kpi-label">Выручка (оплачено)</span><strong class="kpi-value" th:text="${#numbers.formatDecimal(stats.revenue(), 1, 'WHITESPACE', 0, 'POINT')} + ' ₽'">0 ₽</strong></div></div>
+    </section>
+
+    <div class="stats-grid">
+        <section class="card">
+            <h2>Заказы по статусам</h2>
+            <p class="muted chart-sub">Всего заказов: <b th:text="${stats.orders()}">0</b></p>
+            <div class="chart">
+                <div class="chart-y"><span th:each="t : ${stats.ticks()}" th:text="${t}">0</span></div>
+                <div class="chart-plot">
+                    <div class="chart-grid"></div>
+                    <div class="chart-cols">
+                        <div class="chart-col" th:each="e : ${stats.byStatus()}">
+                            <div class="chart-area">
+                                <span class="chart-bar" th:classappend="'bar-' + ${e.key.css}"
+                                      th:style="'height:' + ${e.value * 100.0 / stats.scaleMax()} + '%'">
+                                    <b th:text="${e.value}">0</b>
+                                </span>
+                            </div>
+                            <span class="chart-label" th:text="${e.key.title}">Статус</span>
+                            <span class="chart-pct" th:text="${stats.orders() > 0 ? #numbers.formatDecimal(e.value * 100.0 / stats.orders(), 1, 0) + '%' : '0%'}">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Популярные услуги</h2>
+            <p class="muted" th:if="${stats.top().isEmpty()}">Данных пока нет.</p>
+            <div th:if="${!stats.top().isEmpty()}" th:with="mx=${stats.top().get(0).quantity()}">
+                <div class="top-row" th:each="t, st : ${stats.top()}">
+                    <div class="top-head">
+                        <span><span class="rank" th:text="${st.count}">1</span><span th:text="${t.name()}">Услуга</span></span>
+                        <strong th:text="${t.quantity()} + ' шт.'">0</strong>
+                    </div>
+                    <span class="bar-track"><span class="bar-fill" th:style="'width:' + ${t.quantity() * 100.0 / mx} + '%'"></span></span>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

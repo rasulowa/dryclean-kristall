@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новый пароль')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container narrow">
+    <div class="card auth-card">
+        <ol class="reset-steps"><li class="done">E-mail</li><li class="done">Код</li><li class="active">Новый пароль</li></ol>
+        <h1>Новый пароль</h1>
+        <p class="muted">Код подтверждён. Придумайте новый пароль (от 6 до 64 символов).</p>
+        <div class="alert alert-error" th:if="${error != null}" th:text="${error}">Ошибка</div>
+        <form th:action="@{/forgot-password/new}" th:object="${form}" method="post" class="form" novalidate>
+            <label>Новый пароль
+                <input type="password" th:field="*{password}" autocomplete="new-password" autofocus>
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">ошибка</span>
+            </label>
+            <label>Повторите пароль
+                <input type="password" th:field="*{confirmPassword}" autocomplete="new-password">
+                <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">ошибка</span>
+            </label>
+            <button class="btn btn-primary btn-block" type="submit">Изменить пароль</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
