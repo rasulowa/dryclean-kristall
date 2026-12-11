@@ -1,3 +1,35 @@
+package ru.dryclean.service;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import ru.dryclean.dto.OrderForm;
+import ru.dryclean.exception.BusinessException;
+import ru.dryclean.exception.ResourceNotFoundException;
+import ru.dryclean.model.CleaningService;
+import ru.dryclean.model.Client;
+import ru.dryclean.model.Order;
+import ru.dryclean.model.OrderStatus;
+import ru.dryclean.repository.OrderRepository;
+import ru.dryclean.repository.ServiceRepository;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class OrderServiceTest {
+
+    @Mock
+    private OrderRepository orders;
+
+    @Mock
     private ServiceRepository services;
 
     private OrderService orderService;
