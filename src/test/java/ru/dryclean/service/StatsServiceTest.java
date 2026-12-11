@@ -31,14 +31,14 @@ class StatsServiceTest {
         when(users.count()).thenReturn(12L);
         when(clients.count()).thenReturn(8L);
         when(orders.count()).thenReturn(20L);
-        when(orders.countGroupedByStatus()).thenReturn(List.of(
+        when(orders.countGroupedByStatus()).thenReturn(List.<Object[]>of(
                 new Object[]{OrderStatus.NEW, 4L},
                 new Object[]{OrderStatus.READY, 2L}
         ));
         when(orders.averageTotal(OrderStatus.CANCELLED)).thenReturn(750.5);
         when(orders.averageDuration(OrderStatus.CANCELLED)).thenReturn(3.0);
         when(orders.revenue(any())).thenReturn(new BigDecimal("15000.00"));
-        when(items.topServices(OrderStatus.CANCELLED)).thenReturn(List.of(
+        when(items.topServices(OrderStatus.CANCELLED)).thenReturn(List.<Object[]>of(
                 new Object[]{"Химчистка одежды", 15L}
         ));
 
